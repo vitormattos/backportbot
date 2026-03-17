@@ -1,6 +1,6 @@
 import { Octokit } from '@octokit/rest'
-import { getApp } from './appUtils'
-import { AuthResponse, COMMAND_PREFIX, PRChanges, Task } from './constants'
+import { getApp } from './appUtils.js'
+import { AuthResponse, COMMAND_PREFIX, PRChanges, Task } from './constants.js'
 import { IssueComment, Milestone } from '@octokit/webhooks-types'
 
 export enum Reaction {
@@ -21,10 +21,11 @@ export const getAuthToken = async (installationId: number): Promise<string> => {
 }
 
 export const getCommitsForPR = async (octokit: Octokit, owner: string, repo: string, pr: number): Promise<string[]> => {
-	const { data: commits } = await octokit.rest.pulls.listCommits({
+	const commits = await octokit.paginate(octokit.rest.pulls.listCommits, {
 		owner,
 		repo,
 		pull_number: pr,
+		per_page: 100,
 	})
 	return commits
 		// Filter out merge commits
